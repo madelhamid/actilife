@@ -1,0 +1,199 @@
+import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:intl/intl.dart';
+import '../../../viewmodels/screentime_view_model.dart';
+import '../../widget/screentime_card.dart';
+
+class ScreenTimeAllHistoryPage extends StatefulWidget {
+  const ScreenTimeAllHistoryPage({super.key});
+
+  @override
+  State<ScreenTimeAllHistoryPage> createState() => _ScreenTimeAllHistoryPageState();
+}
+
+class _ScreenTimeAllHistoryPageState extends State<ScreenTimeAllHistoryPage> {
+  DateTime? _startDate;
+  DateTime? _endDate;
+
+  void _showDatePicker({required bool isStartDate}) {
+    DateTime tempDate = isStartDate ? (_startDate ?? DateTime.now()) : (_endDate ?? DateTime.now());
+    
+    showCupertinoModalPopup(
+      context: context, 
+      builder: (_) => Container(
+        height: 250, 
+        color: Colors.white, 
+        child: Column(
+          children: [
+            SizedBox(
+              height: 180, 
+              child: CupertinoDatePicker(
+                mode: CupertinoDatePickerMode.date, 
+                initialDateTime: tempDate,
+                minimumYear: 2023,
+                maximumYear: 2030,
+                onDateTimeChanged: (val) {
+                  tempDate = val;
+                },
+              ),
+            ),
+            CupertinoButton(
+              child: const Text('Selesai'), 
+              onPressed: () {
+                setState(() {
+                  if (isStartDate) {
+                    _startDate = tempDate;
+                  } else {
+                    _endDate = tempDate;
+                  }
+                });
+                Navigator.pop(context);
+              },
+            )
+          ],
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final viewModel = context.watch<ScreenTimeViewModel>();
+    
+    // Logika Filter Data Screen Time berdasarkan rentang tanggal
+    final filteredHistory = viewModel.history.where((item) {
+      DateTime itemDate = item.date;
+      final normalizedItemDate = DateTime(itemDate.year, itemDate.month, itemDate.day);
+
+      if (_startDate != null) {
+        final normalizedStart = DateTime(_startDate!.year, _startDate!.month, _startDate!.day);
+        if (normalizedItemDate.isBefore(normalizedStart)) return false;
+      }
+      if (_endDate != null) {
+        final normalizedEnd = DateTime(_endDate!.year, _endDate!.month, _endDate!.day);
+        if (normalizedItemDate.isAfter(normalizedEnd)) return false;
+      }
+      return true;
+    }).toList();
+
+    return Scaffold(
+      backgroundColor: Colors.grey.shade50,
+      appBar: AppBar(
+        title: const Text("Semua Riwayat Screen Time", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.black),
+        centerTitle: true,
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(20.0),
+        child: Column(
+          children: [
+            // --- BAGIAN FILTER TANGGAL (GAYA PERSIS SEPERTI GAMBAR) ---
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: Colors.grey.shade200),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.grey.withOpacity(0.05),
+                    spreadRadius: 2,
+                    blurRadius: 8,
+                    offset: const Offset(0, 2),
+                  ),
+                ],
+              ),
+              child: Row(
+                children: [
+                  // Tombol Dari Tanggal
+                  Expanded(
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () => _showDatePicker(isStartDate: true),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(CupertinoIcons.calendar, size: 18, color: CupertinoColors.activeBlue),
+                          const SizedBox(width: 8),
+                          Text(
+                            _startDate == null ? "Dari Tanggal" : DateFormat('dd/MM/yyyy').format(_startDate!),
+                            style: TextStyle(
+                              fontSize: 13, 
+                              fontWeight: FontWeight.w500, 
+                              color: _startDate == null ? Colors.black87 : CupertinoColors.activeBlue,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  
+                  // Tanda Pemisah Strip (-)
+                  const Text("-", style: TextStyle(fontWeight: FontWeight.bold, color: Colors.grey, fontSize: 16)),
+                  
+                  // Tombol Sampai Tanggal
+                  Expanded(
+                    child: CupertinoButton(
+                      padding: EdgeInsets.zero,
+                      onPressed: () => _showDatePicker(isStartDate: false),
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(CupertinoIcons.calendar, size: 18, color: CupertinoColors.activeBlue),
+                          const SizedBox(width: 8),
+                          Text(
+                            _endDate == null ? "Sampai" : DateFormat('dd/MM/yyyy').format(_endDate!),
+                            style: TextStyle(
+                              fontSize: 13, 
+                              fontWeight: FontWeight.w500, 
+                              color: _endDate == null ? Colors.black87 : CupertinoColors.activeBlue,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+
+                  // Tombol Reset (Muncul otomatis kalau salah satu tanggal terisi)
+                  if (_startDate != null || _endDate != null) ...[
+                    const SizedBox(width: 4),
+                    GestureDetector(
+                      onTap: () {
+                        setState(() {
+                          _startDate = null;
+                          _endDate = null;
+                        });
+                      },
+                      child: const Icon(Icons.close, color: Colors.red, size: 20),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+            const SizedBox(height: 20),
+
+            // --- BAGIAN LIST RIWAYAT SCREEN TIME ---
+            Expanded(
+              child: filteredHistory.isEmpty
+                  ? const Center(
+                      child: Text(
+                        "Tidak ada riwayat pada rentang tanggal ini",
+                        style: TextStyle(color: Colors.grey),
+                      ),
+                    )
+                  : ListView.builder(
+                      itemCount: filteredHistory.length,
+                      itemBuilder: (context, index) {
+                        return ScreenTimeCard(data: filteredHistory[index]);
+                      },
+                    ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

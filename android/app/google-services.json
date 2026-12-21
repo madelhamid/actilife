@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "769588195498",
+    "project_id": "d1apps-89fe6",
+    "storage_bucket": "d1apps-89fe6.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:769588195498:android:b32703e70e72272090a0d3",
+        "android_client_info": {
+          "package_name": "com.d1apps.lifeassistant"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "769588195498-ib9fdlv2l8el7indohv2m670pt4h4eln.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.d1apps.lifeassistant",
+            "certificate_hash": "ba97438b626dde3e12708951d7cfd4d1b8a6c60c"
+          }
+        },
+        {
+          "client_id": "769588195498-ok60jj7mgf5cuhl6n0sodk90bsrb4n0i.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDxVsGO58IH1TNWhHsoDxAueYwAy6N06gE"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "769588195498-ok60jj7mgf5cuhl6n0sodk90bsrb4n0i.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
